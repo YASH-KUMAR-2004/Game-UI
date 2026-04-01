@@ -1,0 +1,427 @@
+:root {
+    --bg-dark: #0a0a14;
+    --neon-blue: #00f3ff;
+    --neon-red: #ff003c;
+    --text-primary: #ffffff;
+    --text-meta-label: #4ea8ff;
+    --card-bottom-bg: #222226;
+    --focus-bottom-bg: #0b1a30;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    font-family: 'Rajdhani', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    perspective: 1200px; /* global perspective */
+}
+
+/* Background Effects */
+.background-effects {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+}
+
+.dynamic-bg {
+    position: absolute;
+    top: -10%; left: -10%; width: 120%; height: 120%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(30px) brightness(0.22);
+    transition: background-image 0.6s ease-in-out, transform 0.4s ease-out, filter 0.5s ease-out;
+    will-change: transform, filter;
+    z-index: -2;
+    transform: translate3d(0, 0, 0);
+}
+
+.focus-card .card-bg {
+    filter: brightness(0.6) contrast(1.1);
+}
+
+.focus-card:hover .card-bg {
+    filter: brightness(0.36) blur(2px);
+}
+
+.grid-lines {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: -1;
+    opacity: 0.5;
+}
+
+/* Carousel */
+.carousel-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 1600px;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 10;
+}
+
+.carousel-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 1200px;
+    height: 550px;
+    perspective: 1600px;
+    transform-style: preserve-3d;
+    cursor: grab;
+}
+
+.carousel-track:active {
+    cursor: grabbing;
+}
+
+/* Shared Card Layout */
+.card {
+    position: absolute;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+    transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transform-origin: center center;
+    transform-style: preserve-3d;
+}
+
+.card-backdrop-blur {
+    position: absolute;
+    top: -10%; left: -10%; width: 120%; height: 120%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(20px) brightness(0.6);
+    z-index: 0;
+}
+
+.card-image-wrapper {
+    position: relative;
+    flex-grow: 1;
+    overflow: hidden;
+    background: transparent;
+    z-index: 1;
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.16, 0.82, 0.39, 1);
+    will-change: transform;
+}
+
+.card-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.22s ease-out, filter 0.22s ease-out;
+    filter: brightness(0.8) contrast(1.1);
+    transform: translateZ(0px);
+}
+
+.card-bottom-bar {
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--card-bottom-bg);
+    transition: all 0.4s ease;
+    position: relative;
+}
+
+.focus-details {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-out;
+}
+
+.simple-details {
+    opacity: 1;
+    position: absolute;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s ease;
+}
+
+/* PRO 3D Positions */
+.side-card {
+    width: 320px;
+    height: 400px;
+    z-index: 1;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.left-card { transform: translateX(-400px) translateZ(-150px) rotateY(20deg); }
+.right-card { transform: translateX(400px) translateZ(-150px) rotateY(-20deg); }
+.far-left { transform: translateX(-650px) translateZ(-400px) rotateY(35deg); opacity: 0; pointer-events: none; }
+.far-right { transform: translateX(650px) translateZ(-400px) rotateY(-35deg); opacity: 0; pointer-events: none; }
+.hidden-back { transform: translateZ(-600px); opacity: 0; pointer-events: none; }
+
+.side-card:hover {
+    opacity: 0.9;
+    filter: brightness(1);
+    box-shadow: 0 0 30px rgba(255,255,255,0.1);
+}
+
+.side-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #dedede;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Focus Card */
+.focus-card {
+    width: 800px;
+    height: 480px;
+    z-index: 10;
+    transform: translateZ(50px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.9), inset 0 0 10px rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.focus-card:hover {
+    box-shadow: 0 35px 80px rgba(0,0,0,0.95), inset 0 0 20px rgba(255, 255, 255, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.focus-card:hover .card-bg {
+    filter: brightness(0.35) blur(3px);
+    transform: scale(1.08); /* inner parallax zoom */
+}
+
+/* Swap bottom bars */
+.focus-card:hover .simple-details { opacity: 0; pointer-events: none; }
+.focus-card:hover .focus-details { opacity: 1; pointer-events: auto; }
+
+.focus-card:hover .card-bottom-bar {
+    background-color: var(--focus-bottom-bg);
+    border-top: none;
+    height: 65px;
+}
+
+/* Focus Overlays */
+.focus-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.center-grid {
+    position: absolute;
+    bottom: -10%; left: -20%; width: 140%; height: 100%;
+    background-image: 
+        linear-gradient(90deg, rgba(255,255,255,0.08) 2px, transparent 2px),
+        linear-gradient(rgba(255,255,255,0.08) 2px, transparent 2px);
+    background-size: 80px 40px;
+    transform-origin: bottom;
+    transform: perspective(600px) rotateX(75deg);
+    mask-image: linear-gradient(to top, rgba(0,0,0,1), transparent);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1), transparent);
+    z-index: 1;
+}
+
+.how-to-play-label {
+    background: #fff;
+    color: #000;
+    font-family: 'Orbitron', 'Rajdhani', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    padding: 6px 18px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    transform: translateZ(30px); /* Extrude out! */
+}
+
+.focus-main-title {
+    font-family: 'Orbitron', 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 5px 20px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255,255,255,0.3);
+    transform: translateZ(40px); /* Extrude out! */
+}
+
+.focus-bottom-content {
+    position: absolute;
+    width: 100%; height: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 25px;
+}
+
+.focus-info-left { display: flex; align-items: center; gap: 12px; }
+.focus-info-left .icon { font-size: 1.5rem; }
+.focus-info-left .title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.focus-info-right { display: flex; align-items: center; gap: 25px; font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 700; }
+.focus-info-right .meta-label { color: var(--text-meta-label); margin-right: 6px; }
+.focus-info-right .meta-value { color: #fff; }
+
+/* Global UI Controls */
+.start-btn {
+    background: transparent;
+    border: 2px solid #4ea8ff;
+    color: #4ea8ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 16px 65px;
+    border-radius: 6px; 
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(78, 168, 255, 0.15), inset 0 0 10px rgba(78, 168, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+    z-index: 20;
+}
+
+.start-btn:hover {
+    background: rgba(78, 168, 255, 0.15);
+    box-shadow: 0 0 25px rgba(78, 168, 255, 0.3), inset 0 0 15px rgba(78, 168, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.nav-arrow {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--text-meta-label, rgba(255, 255, 255, 0.2));
+    color: white;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+    z-index: 20;
+    box-shadow: 0 0 20px var(--text-meta-label, rgba(255,255,255,0.2)), inset 0 0 10px rgba(255,255,255,0.1);
+    animation-duration: 3.5s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    transform-origin: center;
+}
+.left-arrow { animation-name: arrowWaveLeft; }
+.right-arrow { animation-name: arrowWaveRight; }
+
+.nav-arrow:hover { 
+    background: var(--text-meta-label, rgba(255, 255, 255, 0.2)); 
+    box-shadow: 0 0 40px var(--text-meta-label), inset 0 0 20px rgba(255,255,255,0.5);
+    animation-play-state: paused; 
+    transform: scale(1.15); 
+}
+
+.nav-arrow svg { 
+    width: 38px; 
+    height: 38px; 
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+}
+
+@keyframes arrowWaveLeft {
+    0% { transform: translateX(0) scale(1); }
+    25% { transform: translateX(5px) scale(0.95); }
+    50% { transform: translateX(0) scale(1); }
+    75% { transform: translateX(-5px) scale(0.95); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes arrowWaveRight {
+    0% { transform: translateX(0) scale(1); }
+    25% { transform: translateX(-5px) scale(0.95); }
+    50% { transform: translateX(0) scale(1); }
+    75% { transform: translateX(5px) scale(0.95); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+/* RESPONSIVENESS */
+@media (max-width: 1400px) {
+    .focus-card { width: 700px; height: 420px; }
+    .side-card { width: 280px; height: 350px; }
+    .left-card { transform: translateX(-350px) translateZ(-150px) rotateY(20deg); }
+    .right-card { transform: translateX(350px) translateZ(-150px) rotateY(-20deg); }
+    .carousel-track { width: 100vw; max-width: 1000px; }
+}
+
+@media (max-width: 950px) {
+    .focus-card { width: 550px; height: 350px; }
+    .side-card { width: 220px; height: 300px; opacity: 0.3; }
+    .left-card { transform: translateX(-280px) translateZ(-200px) rotateY(15deg); }
+    .right-card { transform: translateX(280px) translateZ(-200px) rotateY(-15deg); }
+    .nav-arrow { width: 60px; height: 60px; }
+    .nav-arrow svg { width: 30px; height: 30px; }
+    
+    .focus-main-title { font-size: 2rem; }
+    .focus-info-left .title { font-size: 1rem; }
+    .focus-info-left .icon { font-size: 1.2rem; }
+    .focus-info-right { gap: 10px; font-size: 0.8rem; }
+    .how-to-play-label { font-size: 0.9rem; margin-bottom: 5px; }
+    .start-btn { font-size: 1rem; padding: 12px 40px; }
+}
+
+@media (max-width: 650px) {
+    .carousel-container { gap: 0; position: relative; }
+    .focus-card { width: 360px; height: 450px; } 
+    .side-card { opacity: 0; pointer-events: none; } 
+    .carousel-track { width: 100vw; height: 480px; perspective: 1000px; }
+    
+    .focus-bottom-content {
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 5px 10px;
+    }
+    .focus-card:hover .card-bottom-bar { height: 110px; }
+    .focus-info-right { width: 100%; justify-content: space-evenly; gap: 5px; }
+    
+    .nav-arrow { width: 50px; height: 50px; position: absolute; z-index: 100; box-shadow: 0 0 10px var(--text-meta-label); }
+    .nav-arrow svg { width: 25px; height: 25px; }
+    .left-arrow { left: 15px; }
+    .right-arrow { right: 15px; }
+}
